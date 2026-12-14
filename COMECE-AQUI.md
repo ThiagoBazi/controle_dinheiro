@@ -2,6 +2,10 @@
 
 Versão para teste privado sobre o app existente. A instalação é manual. Comece sem IA e valide um número antes de incluir outras pessoas.
 
+## Atualização de um projeto já instalado
+
+Se o SQL e os seis Secrets já foram cadastrados, vá direto à etapa 5. Preserve os valores existentes. O arquivo index.ts agora inclui o interpretador. Ao atualizar por cima de uma cópia local, remova o antigo parse.mjs da pasta whatsapp-webhook. O teste atualizado e este guia também fazem parte da atualização.
+
 ## 1. Preparar no Windows
 
 Extraia o ZIP em uma pasta separada. Abra a pasta que contém este guia no VS Code. O ZIP não contém histórico Git. Para preservar o histórico do seu clone, crie uma branch no clone limpo e copie para ele apenas index.html da raiz, sw.js, supabase/, teste-whatsapp.mjs, este guia e as regras do .gitignore. Preserve regras existentes. Não edite o HTML em .github/workflows. Não envie segredos para o GitHub.
@@ -43,12 +47,25 @@ A função espera SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY no ambiente da funç�
 
 ## 5. Publicar a função
 
+### Pelo navegador
+
+1. No Supabase, abra Edge Functions → Functions → Open Editor. Se já tiver uma função whatsapp-webhook, abra o editor dela.
+2. Use o nome exato whatsapp-webhook. Substitua o exemplo de index.ts pelo conteúdo completo de supabase/functions/whatsapp-webhook/index.ts. Não cole o index.html.
+3. Publique com Deploy. Nas configurações dessa função, desative a verificação JWT da plataforma apenas para whatsapp-webhook e salve. A validação da assinatura da Meta permanece no código.
+4. Confira se a função está publicada e copie a URL. Pule os comandos de terminal e siga para a configuração na Meta.
+
+### Alternativa pelo terminal
+
 Na pasta do guia, substitua SEU_PROJECT_REF pelo identificador do projeto Supabase. Não é uma chave.
 
     npx supabase login
     npx supabase functions deploy whatsapp-webhook --project-ref SEU_PROJECT_REF --no-verify-jwt --use-api
 
 Só este webhook recebe chamadas externas sem JWT. O código verifica a assinatura HMAC da Meta antes de processar mensagens. Não desative a autenticação de outras funções.
+
+### Conexão com a Meta
+
+Use a conta correspondente ao número de produção e um token autorizado para ela. Confira o aviso de publicação no painel da Meta antes de testar mensagens reais.
 
 Na configuração de Webhooks do WhatsApp na Meta, use a URL
 
