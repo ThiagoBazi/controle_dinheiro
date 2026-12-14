@@ -1,3 +1,4 @@
 project_id = "controle-dinheiro"
-[functions.whatsapp-webhook]
+[functions.dynamic-action]
+entrypoint = "./functions/whatsapp-webhook/index.ts"
 verify_jwt = false

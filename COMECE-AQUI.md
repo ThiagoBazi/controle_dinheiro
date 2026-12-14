@@ -1,10 +1,12 @@
+> Atualização de 14/12/2026 — No projeto existente, abra Edge Functions → dynamic-action → Code. Substitua index.ts pelo arquivo supabase/functions/whatsapp-webhook/index.ts e clique em Deploy updates. Preserve o endpoint, os Secrets e o banco. Em Logs, procure ND POST recebido. O teste da Meta usa um ID fictício e pode registrar WA_PHONE_ID diferente. Para testar o fluxo real, envie VINCULAR pelo WhatsApp.
+
 # Nosso Dinheiro • WhatsApp
 
 Versão para teste privado sobre o app existente. A instalação é manual. Comece sem IA e valide um número antes de incluir outras pessoas.
 
 ## Atualização de um projeto já instalado
 
-Se o SQL e os seis Secrets já foram cadastrados, vá direto à etapa 5. Preserve os valores existentes. O arquivo index.ts agora inclui o interpretador. Ao atualizar por cima de uma cópia local, remova o antigo parse.mjs da pasta whatsapp-webhook. O teste atualizado e este guia também fazem parte da atualização.
+Se o SQL e os seis Secrets já foram cadastrados, vá direto à etapa 5. Preserve os valores existentes. O arquivo index.ts agora inclui o interpretador. Ao atualizar por cima de uma cópia local, remova o antigo parse.mjs da pasta dynamic-action. O teste atualizado e este guia também fazem parte da atualização.
 
 ## 1. Preparar no Windows
 
@@ -49,9 +51,9 @@ A função espera SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY no ambiente da funç�
 
 ### Pelo navegador
 
-1. No Supabase, abra Edge Functions → Functions → Open Editor. Se já tiver uma função whatsapp-webhook, abra o editor dela.
-2. Use o nome exato whatsapp-webhook. Substitua o exemplo de index.ts pelo conteúdo completo de supabase/functions/whatsapp-webhook/index.ts. Não cole o index.html.
-3. Publique com Deploy. Nas configurações dessa função, desative a verificação JWT da plataforma apenas para whatsapp-webhook e salve. A validação da assinatura da Meta permanece no código.
+1. No Supabase, abra Edge Functions → Functions → Open Editor. Se já tiver uma função dynamic-action, abra o editor dela.
+2. Use o nome exato dynamic-action. Substitua o exemplo de index.ts pelo conteúdo completo de supabase/functions/whatsapp-webhook/index.ts. Não cole o index.html.
+3. Publique com Deploy. Nas configurações dessa função, desative a verificação JWT da plataforma apenas para dynamic-action e salve. A validação da assinatura da Meta permanece no código.
 4. Confira se a função está publicada e copie a URL. Pule os comandos de terminal e siga para a configuração na Meta.
 
 ### Alternativa pelo terminal
@@ -59,7 +61,7 @@ A função espera SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY no ambiente da funç�
 Na pasta do guia, substitua SEU_PROJECT_REF pelo identificador do projeto Supabase. Não é uma chave.
 
     npx supabase login
-    npx supabase functions deploy whatsapp-webhook --project-ref SEU_PROJECT_REF --no-verify-jwt --use-api
+    npx supabase functions deploy dynamic-action --project-ref SEU_PROJECT_REF --no-verify-jwt --use-api
 
 Só este webhook recebe chamadas externas sem JWT. O código verifica a assinatura HMAC da Meta antes de processar mensagens. Não desative a autenticação de outras funções.
 
@@ -69,7 +71,7 @@ Use a conta correspondente ao número de produção e um token autorizado para e
 
 Na configuração de Webhooks do WhatsApp na Meta, use a URL
 
-    https://SEU_PROJECT_REF.supabase.co/functions/v1/whatsapp-webhook
+    https://SEU_PROJECT_REF.supabase.co/functions/v1/dynamic-action
 
 Informe o mesmo WA_VERIFY_TOKEN, verifique e salve. Assine o campo messages na conta WhatsApp Business e confirme que o aplicativo está inscrito na conta do remetente.
 
