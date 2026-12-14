@@ -85,6 +85,7 @@
    <summary aria-label="Abrir menu" title="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
    <div class="top-menu-panel">
     <span class="menu-heading">Sua conta</span>
+    <button type="button" onclick="waMenu()">WhatsApp</button>
     <button type="button" id="salaryBtn" onclick="document.getElementById('topMenu').open=false;openSalary()">Meu salário</button>
     <button type="button" onclick="document.getElementById('topMenu').open=false;shareInvite()">Compartilhar convite</button>
     <button type="button" onclick="document.getElementById('topMenu').open=false;exportData()">Exportar dados</button>
@@ -490,6 +491,15 @@ function ownerButtons(selected){
 function chooseOwner(btn){document.querySelectorAll('#ownerOptions .owner-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');ownerValue.value=btn.dataset.owner}
 function showSection(id,btn){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
 function openModal(title,body){modalTitle.textContent=title;modalBody.innerHTML=body;modal.classList.add('show')}
+async function waMenu(token=''){
+ document.getElementById('topMenu').open=false;
+ if(!session?.user||!household?.id)return;
+ const {data:digits,error}=await sb.rpc('nd_pair',{h:household.id,token});
+ if(error)return alert('Confira o código, a conexão e a instalação do SQL do WhatsApp. Para trocar o número, desvincule o anterior.');
+ openModal('WhatsApp',digits?
+ '<p>Conectado ao número com final <b>'+escapeHtml(digits)+'</b>.</p><p>Envie “Gastei 50 de gasolina”, “Recebi 300 de serviço”, “A pagar 90 de internet” ou “Saldo”.</p><button onclick="waMenu(\'remove\')">Desvincular</button>':
+ '<p>Envie <b>VINCULAR</b> ao número do Nosso Dinheiro pelo seu WhatsApp. Cole abaixo o código recebido em até 10 minutos.</p><div class="field"><label for="waToken">Código pessoal</label><input id="waToken" autocomplete="off" placeholder="Cole o código aqui"></div><p>Mensagens de gastos são registradas automaticamente. Use um item por mensagem.</p><button onclick="waMenu(document.getElementById(\'waToken\').value.trim())">Conectar WhatsApp</button>');
+}
 function closeModal(){modal.classList.remove('show')}
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal()})
 

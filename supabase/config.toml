@@ -1,0 +1,3 @@
+project_id = "controle-dinheiro"
+[functions.whatsapp-webhook]
+verify_jwt = false
