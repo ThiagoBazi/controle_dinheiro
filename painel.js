@@ -225,25 +225,142 @@ function assistantPanel(){
  <label class="opt"><input id="useAI" type="checkbox"> Usar IA para interpretar a pergunta</label><small>Opcional. Apenas o texto digitado será enviado à OpenAI. Evite informações pessoais. Consome créditos da API.</small>
  <button class="btn primary">Consultar</button></form><p role="status" id="answer"></p>`)
 }
-async function ask(q){
- const node=el('answer');if(hiddenValues){node.textContent='Mostre os valores para consultar.';return}
- el('question').value=q
- const t=metrics(),s=q.toLowerCase(),num=s.match(/\d+(?:[.,]\d+)?/),v=Number(num?.[0].replace(',','.')||0)
- let type=/compar|anterior/.test(s)?'compare':/por dia|diário/.test(s)?'daily':/saldo|sobrou/.test(s)?'balance':/mais|maior/.test(s)?'top':/pagar|pendente/.test(s)?'pending':/posso|comprar/.test(s)&&v?'buy':/economizar|juntar/.test(s)&&v?'save':'search'
- let term=s.split(/ com | em | de /).pop().replace(/[?.!]/g,'').trim()
- if(el('useAI').checked){
- node.textContent='Interpretando…'
- try{
- const r=await sb.functions.invoke('nd-assistente',{body:{q}})
- if(r.error||!r.data?.type)throw Error()
- type=r.data.type;term=String(r.data.term||'')
- }catch{node.textContent='IA indisponível. Confira a publicação de nd-assistente ou desmarque a opção para consultar localmente.';return}
- }
- const clean=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
- const ex=filteredExpenses(),match=ex.filter(x=>clean(x.name+' '+x.category).includes(clean(term)))
- const top=categories.map(c=>[c,sum(ex.filter(x=>x.category===c),expenseValueForView)]).sort((a,b)=>b[1]-a[1])[0]
- const answer={compare:'Gastos até hoje: '+money(t.spent)+'. Mês anterior completo: '+money(t.before)+'.',balance:'Disponível após as contas: '+money(t.free),daily:money(t.daily)+' por dia até '+br(t.next)+'.',pending:'Ainda a pagar: '+money(t.pending+t.scheduled),top:top[1]?top[0]+' lidera os gastos com '+money(top[1]):'Sem gastos nas categorias do mês.',buy:v?'Depois dessa compra, o saldo livre ficaria em '+money(t.free-v):'Informe o valor da compra.',save:v&&t.daily?'Guardando todo o saldo livre atual por mês, seriam '+Math.ceil(v/t.free)+' meses.':'Informe uma meta e confira se há saldo disponível.',search:match.length?match.length+' lançamento(s) · '+money(sum(match,expenseValueForView)):'Nenhum gasto encontrado. Tente uma categoria ou descrição.'}
- node.textContent=answer[type]||'Tente uma das perguntas acima.'
+async function ask(q) {
+  const node = el('answer');
+
+  if (hiddenValues) {
+    node.textContent = 'Mostre os valores para consultar.';
+    return;
+  }
+
+  el('question').value = q;
+
+  const t = metrics();
+  const s = q.toLowerCase();
+  const num = s.match(/\d+(?:[.,]\d+)?/);
+  const v = Number(num?.[0].replace(',', '.') || 0);
+
+  let type =
+    /compar|anterior/.test(s) ? 'compare' :
+    /por dia|diário/.test(s) ? 'daily' :
+    /saldo|sobrou/.test(s) ? 'balance' :
+    /mais|maior/.test(s) ? 'top' :
+    /pagar|pendente/.test(s) ? 'pending' :
+    /posso|comprar/.test(s) && v ? 'buy' :
+    /economizar|juntar/.test(s) && v ? 'save' :
+    'search';
+
+  let term = s
+    .split(/ com | em | de /)
+    .pop()
+    .replace(/[?.!]/g, '')
+    .trim();
+
+  if (el('useAI').checked) {
+    node.textContent = 'Interpretando sua pergunta...';
+
+    try {
+      const r = await sb.functions.invoke(
+        'super-processor',
+        {
+          body: { q }
+        }
+      );
+
+      if (r.error || !r.data?.type) {
+        throw r.error || new Error();
+      }
+
+      type = r.data.type;
+      term = String(r.data.term || '');
+
+    } catch (error) {
+      const status = error?.context?.status;
+
+      node.textContent =
+        'IA indisponível' +
+        (status ? ' (HTTP ' + status + ')' : '') +
+        '. Confira os logs de super-processor ou desmarque a opção para consultar localmente.';
+
+      return;
+    }
+  }
+
+  const clean = x =>
+    x.toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+
+  const ex = filteredExpenses();
+
+  const match = ex.filter(x =>
+    clean(x.name + ' ' + x.category)
+      .includes(clean(term))
+  );
+
+  const top = categories
+    .map(c => [
+      c,
+      sum(
+        ex.filter(x => x.category === c),
+        expenseValueForView
+      )
+    ])
+    .sort((a, b) => b[1] - a[1])[0];
+
+  const answer = {
+
+    compare:
+      'Gastos até hoje: ' +
+      money(t.spent) +
+      '. Mês anterior completo: ' +
+      money(t.before) + '.',
+
+    balance:
+      'Disponível após as contas: ' +
+      money(t.free),
+
+    daily:
+      money(t.daily) +
+      ' por dia até ' +
+      br(t.next) + '.',
+
+    pending:
+      'Ainda a pagar: ' +
+      money(t.pending + t.scheduled),
+
+    top:
+      top[1]
+        ? top[0] +
+          ' lidera os gastos com ' +
+          money(top[1])
+        : 'Sem gastos nas categorias do mês.',
+
+    buy:
+      v
+        ? 'Depois dessa compra, o saldo livre ficaria em ' +
+          money(t.free - v)
+        : 'Informe o valor da compra.',
+
+    save:
+      v && t.daily
+        ? 'Guardando todo o saldo livre atual por mês, seriam ' +
+          Math.ceil(v / t.free) +
+          ' meses.'
+        : 'Informe uma meta e confira se há saldo disponível.',
+
+    search:
+      match.length
+        ? match.length +
+          ' lançamento(s) · ' +
+          money(sum(match, expenseValueForView))
+        : 'Nenhum gasto encontrado. Tente uma categoria ou descrição.'
+
+  };
+
+  node.textContent =
+    answer[type] ||
+    'Tente uma das perguntas acima.';
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()})
 
