@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#172c4e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Meu Dinheiro">
+<meta name="apple-mobile-web-app-title" content="Nosso Dinheiro">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Meu Dinheiro</title>
+<title>Nosso Dinheiro</title>
 <style>
 :root{--bg:#f3f5f8;--card:#fff;--text:#172338;--muted:#758094;--line:#e6ebf1;--primary:#2563eb;--primary2:#194ebc;--good:#16816c;--bad:#d65262;--warn:#b37822;--soft:#edf3ff;--shadow:0 4px 22px #21365805;--radius:22px}
 *{box-sizing:border-box}html{color-scheme:light;-webkit-text-size-adjust:100%}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}button,input,select{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button,input,select,summary{touch-action:manipulation}button:disabled{opacity:.5;cursor:wait}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #82b1ff;outline-offset:3px}.hidden,[hidden]{display:none!important}button{transition:background .15s,box-shadow .15s,transform .15s}button:active{transform:translateY(1px)}
@@ -53,14 +53,14 @@
 @media(max-width:350px){.hero-metric strong{font-size:15px}.hero-metric span{font-size:10px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
+<link rel="stylesheet" href="painel.css"></head>
 <body>
 <div id="notice" role="status" aria-live="polite" class="hidden"></div>
 
 <div class="auth-screen" id="authScreen">
  <div class="auth-card">
   <div class="auth-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="4"/><path d="M17 10h4v5h-4a2.5 2.5 0 0 1 0-5Z"/><path d="M6 5V4a1 1 0 0 1 1-1h10"/></svg></div>
-  <h1>Meu Dinheiro</h1>
+  <h1>Nosso Dinheiro</h1>
   <p id="authText">Seu dinheiro organizado, sozinho ou a dois.</p>
   <div id="loginBox">
    <div class="field hidden" id="nameField"><label>Seu nome (somente no cadastro)</label><input id="authName" placeholder="Ex.: Thiago"></div>
@@ -80,11 +80,11 @@
 
 <div class="app">
  <div class="topbar">
-  <div class="brand"><span class="brand-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="15" rx="4"/><path d="M17 10h4v5h-4a2.5 2.5 0 0 1 0-5Z"/><path d="M6 5V4a1 1 0 0 1 1-1h10"/></svg></span><h1>Meu Dinheiro</h1></div>
+  <div class="brand"><span class="brand-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="15" rx="4"/><path d="M17 10h4v5h-4a2.5 2.5 0 0 1 0-5Z"/><path d="M6 5V4a1 1 0 0 1 1-1h10"/></svg></span><h1>Nosso Dinheiro</h1></div>
   <details class="top-menu" id="topMenu">
    <summary aria-label="Abrir menu" title="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
    <div class="top-menu-panel">
-    <span class="menu-heading">Sua conta</span>
+    <button onclick="profile()">Foto de perfil</button><span class="menu-heading">Sua conta</span>
     <button type="button" onclick="waMenu()">WhatsApp</button>
     <button type="button" id="salaryBtn" onclick="document.getElementById('topMenu').open=false;openSalary()">Meu salário</button>
     <button type="button" onclick="document.getElementById('topMenu').open=false;shareInvite()">Compartilhar convite</button>
@@ -93,8 +93,7 @@
     <button type="button" class="menu-logout" onclick="document.getElementById('topMenu').open=false;logout()">Sair da conta</button>
    </div>
   </details>
- </div>
- <div class="workspace">
+ <button class="theme" onclick="themeSwitch()" aria-label="Trocar tema">◐</button></div><div class="workspace">
   <div class="workspace-info"><div class="name" id="sharedLabel">Conectando...</div><div class="sync" id="syncStatus"></div></div>
  </div>
 
@@ -103,7 +102,7 @@
 
  <section id="inicio" class="section active">
   <div class="hero">
-   <div class="hero-title-row"><span class="balance-eyebrow">Saldo do mês</span><span class="hero-period">Entradas − gastos</span></div>
+   <div class="hero-title-row"><span class="balance-eyebrow">Disponível no mês</span><button class="mask" onclick="maskSwitch()">Ocultar valores</button></div>
    <div class="hero-kicker" id="heroKicker">Antes das contas a pagar</div>
    <div class="hero-value" id="remaining">R$ 0,00</div>
    <div class="hero-grid">
@@ -116,9 +115,9 @@
   <div class="quick">
    <button class="btn primary" onclick="openExpense()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg><span>Novo gasto</span></button>
    <button class="btn light pending-action" onclick="openPending()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18M8 15h2m4 0h2m-8 3h2"/></svg><span>A pagar</span></button>
-  </div>
+  <button class="btn light" onclick="openIncome()">＋ Entrada</button></div>
 
-  <div class="grid">
+<div id="today"></div>  <div class="grid">
    <div class="card">
     <h2 id="summaryTitle">Resumo do mês</h2>
     <div class="summary">
@@ -176,18 +175,18 @@
   <div class="tip" id="graphTip" style="margin-top:14px"></div>
  </section>
 
- <div class="version">Meu Dinheiro</div>
+ <section class="section" id="plano"></section><section class="section" id="ajuda"></section><div class="version">Nosso Dinheiro</div>
 </div>
 
 <div class="nav"><div class="nav-inner">
  <button class="active" onclick="showSection('inicio',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span>Início</span></button>
- <button onclick="showSection('gastos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="4"/><path d="M17 10h4v5h-4a2.5 2.5 0 0 1 0-5Z"/><path d="M6 5V4a1 1 0 0 1 1-1h10"/></svg><span>Gastos</span></button>
+ <button onclick="showSection('gastos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="4"/><path d="M17 10h4v5h-4a2.5 2.5 0 0 1 0-5Z"/><path d="M6 5V4a1 1 0 0 1 1-1h10"/></svg><span>Extrato</span></button>
  <button onclick="showSection('contas',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>A pagar</span></button>
  <button onclick="showSection('graficos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10m8 10V4m8 16v-7"/><path d="M2 21h20"/></svg><span>Gráficos</span></button>
-</div></div>
+<button onclick="showSection('ajuda',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></svg><span>Assistente</span></button><button onclick="showSection('plano',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h18v13H3z M3 10h18 M7 15h4"/></svg><span>Planos</span></button></div></div>
 
 <div class="modal" id="modal">
- <div class="sheet"><h3 id="modalTitle"></h3><div id="modalBody"></div></div>
+ <div class="sheet"><h3 id="modalTitle"></h3><button class="xclose" onclick="closeModal()" aria-label="Fechar">×</button><div id="modalBody"></div></div>
 </div>
 
 <script>
@@ -209,7 +208,7 @@ function errorText(error){
  if(/42P17|infinite recursion/i.test(message))return 'O banco recusou a consulta por uma regra de acesso recursiva. Execute apenas o diagnóstico SQL e envie o resultado.';
  return message;
 }
-async function action(task){try{notice('');return await task()}catch(error){notice(errorText(error));console.warn('Meu Dinheiro:',error?.code||'',error?.message||'Falha');return false}}
+async function action(task){try{notice('');return await task()}catch(error){notice(errorText(error));console.warn('Nosso Dinheiro:',error?.code||'',error?.message||'Falha');return false}}
 
 const PROFILE_KEY='meu_dinheiro_profile_name_v7';
 const LEGACY_PROFILE_KEY='meu_dinheiro_profile_name';
@@ -218,7 +217,7 @@ let data={settings:[],expenses:[],pending:[],incomes:[]};
 let realtimeChannel=null,refreshTimer=null;
 let selectedChartMonth=monthKey();
 
-const COLORS=['#1769e0','#16a34a','#e58b13','#9b51e0','#e14848','#0891b2','#64748b'];
+const COLORS=['#087e77','#5c69db','#e58b13','#9b51e0','#e14848','#0891b2','#64748b'];
 
 function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
@@ -236,12 +235,13 @@ function myName(){return me?.display_name||session?.user?.user_metadata?.name||s
 function splitCount(){return Math.max(1,members.length)}
 function isShared(x){return x.owner_scope==='shared'||!x.owner_user_id&&x.owner_scope==='shared'}
 function itemShare(x,uid){
- if(isShared(x))return Number(x.value)/splitCount();
+ if(isShared(x))return x.nd_split?Number(x.nd_split[uid]||0)/100:Number(x.value)/splitCount();
  return x.owner_user_id===uid?Number(x.value):0
 }
 function selectedMember(){return viewMode==='shared'?null:members.find(m=>m.user_id===viewMode)}
 function viewName(){return viewMode==='shared'?'Nós dois':(selectedMember()?.display_name||'Minha conta')}
-function currentExpenses(){return data.expenses.filter(x=>x.month===monthKey())}
+function ledger(){return data.expenses.concat(privateRows())}
+function currentExpenses(){return ledger().filter(x=>x.month===monthKey())}
 function activePending(){return data.pending.filter(x=>!x.paid)}
 function filteredExpenses(){
  const all=currentExpenses();
@@ -348,8 +348,8 @@ async function joinHouse(){
 }
 async function shareInvite(){
  if(!household)return;
- const text=`Entre no nosso Meu Dinheiro. Código do espaço: ${household.invite_code}\n${location.origin+location.pathname}`;
- if(navigator.share){try{await navigator.share({title:'Meu Dinheiro',text});return}catch(e){}}
+ const text=`Entre no nosso Nosso Dinheiro. Código do espaço: ${household.invite_code}\n${location.origin+location.pathname}`;
+ if(navigator.share){try{await navigator.share({title:'Nosso Dinheiro',text});return}catch(e){}}
  try{await navigator.clipboard.writeText(text);alert('Convite copiado.')}catch{prompt('Copie o convite:',text)}
 }
 
@@ -362,9 +362,10 @@ async function readAll(table,apply,all=false){
   result.push(...rows);if(rows.length<500)return result;
  }
 }
-let loadingCloud=null;
+let plans=[],ready=false,loadingCloud=null;
 async function loadCloud(){
  if(!household)return;
+ const activeId=household.id,activeUser=session?.user?.id;
  if(loadingCloud)return loadingCloud;
  loadingCloud=(async()=>{
   setSync('Sincronizando...');
@@ -373,16 +374,20 @@ async function loadCloud(){
    const [mr,st,ex,pd,inc]=await Promise.all([
     readAll('household_members',q=>q.order('created_at').order('user_id')),
     readAll('member_settings',q=>q.gte('month',first).order('user_id').order('month')),
-    readAll('expenses',q=>q.gte('month',first).order('created_at').order('id')),
+    readAll('expenses',q=>q.order('created_at').order('id')),
     readAll('pending_items',q=>q.eq('paid',false).order('created_at').order('id')),
     readAll('extra_income',q=>q.gte('month',first).order('created_at').order('id'))
    ]);
+   let newPlans=null
+   try{newPlans=await readAll('nd_plan',q=>q.order('id'))}catch{console.warn('Planejamento indisponível')}
+   if(household?.id!==activeId||session?.user?.id!==activeUser)return
+   ready=!!newPlans;plans=newPlans||[]
    members=mr;me=members.find(x=>x.user_id===session.user.id)||null;
    data={settings:st,expenses:ex,pending:pd,incomes:inc};
    if(!viewMode||(!members.some(m=>m.user_id===viewMode)&&viewMode!=='shared'))viewMode=session.user.id;
-   sharedLabel.textContent=`👥 ${household.name} • ${members.length} pessoa${members.length===1?'':'s'}`;
+   sharedLabel.textContent=`${household.name} • ${members.length} pessoa${members.length===1?'':'s'}`;
    inviteDisplay.textContent=household.invite_code?`Código para entrar: ${household.invite_code}`:'Código de convite indisponível';
-   setSync('Atualizado agora');renderAll();
+   setSync("Atualizado agora");renderAll();
   }catch(error){setSync('Falha ao carregar os dados');throw error;}
  })();
  try{return await loadingCloud}finally{loadingCloud=null}
@@ -404,7 +409,7 @@ function renderTabs(){
  peopleTabs.innerHTML=tabs.map(t=>`<button class="person-tab ${viewMode===t.id?'active':''}" onclick="selectView('${t.id}')">${escapeHtml(t.label)}${t.id===session.user.id?' (eu)':''}</button>`).join('');
 }
 function selectView(id){viewMode=id;renderAll()}
-function renderAll(){renderTabs();renderSummary();renderLists();renderCharts()}
+function renderAll(){renderTabs();renderSummary();renderLists();renderCharts();dashboard()}
 function renderSummary(){
  const t=totals(),name=viewName();
  if(viewMode==='shared'){
@@ -448,13 +453,13 @@ function displayValue(x){
  if(isShared(x))return{main:shown,note:`Total ${money(full)} • sua parte ${money(shown)}`};
  return{main:full,note:''}
 }
-function itemExpense(x){
+function itemExpense(x){if(x.private)return privateItem(x);
  const v=displayValue(x);
  return `<div class="item">
   <div class="item-main"><strong>${escapeHtml(x.name)}</strong><div class="meta">${escapeHtml(x.category||'Gasto')}</div>
    <div class="chips">${ownerChip(x)}<span class="chip author">Adicionado por ${escapeHtml(x.author_name||'Usuário')}</span></div>
   </div>
-  <div class="item-side"><div class="amount expense">- ${money(v.main)}</div><div class="share-note">${v.note}</div>
+  <div class="item-side"><div class="amount expense">- ${money(v.main)}</div><div class="share-note">${escapeHtml(v.note)}</div>
    <div class="item-actions" ${((x.owner_user_id||x.author_id)===session.user.id)?'':'hidden'}><button class="mini" onclick="editExpense('${x.id}')">Editar</button><button class="mini delete" onclick="deleteExpense('${x.id}')">Excluir</button></div>
   </div></div>`
 }
@@ -470,7 +475,7 @@ function itemPending(x){
   <div class="item-main"><strong>${escapeHtml(x.name)}</strong><div class="meta">Conta pendente</div>
    <div class="chips">${ownerChip(x)}<span class="chip author">Adicionado por ${escapeHtml(x.author_name||'Usuário')}</span></div>
   </div>
-  <div class="item-side"><div class="amount pending">${money(v.main)}</div><div class="share-note">${v.note}</div>
+  <div class="item-side"><div class="amount pending">${money(v.main)}</div><div class="share-note">${escapeHtml(v.note)}</div>
    <div class="item-actions" ${((x.owner_user_id||x.author_id)===session.user.id)?'':'hidden'}><button class="mini" onclick="editPending('${x.id}')">Editar</button><button class="mini delete" onclick="deletePending('${x.id}')">Excluir</button><button class="mini" onclick="payPending('${x.id}')">Marcar pago</button></div>
   </div></div>`
 }
@@ -489,8 +494,8 @@ function ownerButtons(selected){
  return `<div class="field"><label>De quem é?</label><div class="owner-options" id="ownerOptions">${opts.map(o=>`<button type="button" class="owner-btn ${actualSelected===o.id?'selected':''}" data-owner="${o.id}" onclick="chooseOwner(this)">${escapeHtml(o.label)}</button>`).join('')}</div><input type="hidden" id="ownerValue" value="${actualSelected}"></div>`
 }
 function chooseOwner(btn){document.querySelectorAll('#ownerOptions .owner-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');ownerValue.value=btn.dataset.owner}
-function showSection(id,btn){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active')}
-function openModal(title,body){modalTitle.textContent=title;modalBody.innerHTML=body;modal.classList.add('show')}
+function showSection(id,btn){document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));btn.classList.add("active");window.scrollTo(0,0)}
+function openModal(title,body){modalTitle.textContent=title;modalBody.innerHTML=body;modal.classList.add("show");modal.querySelector(".sheet").scrollTop=0}
 async function waMenu(token=''){
  document.getElementById('topMenu').open=false;
  if(!session?.user||!household?.id)return;
@@ -569,7 +574,7 @@ async function savePendingEdit(id){
 async function deletePending(id){if(!confirm('Excluir esta conta pendente?'))return;const {error}=await sb.from('pending_items').delete().eq('id',id);if(error)return alert(error.message);await loadCloud()}
 
 function chartExpensesForMonth(month){
- const ex=data.expenses.filter(x=>x.month===month);
+ const ex=ledger().filter(x=>x.month===month);
  if(viewMode==='shared')return ex.map(x=>({...x,chart_value:Number(x.value)}));
  return ex.filter(x=>isShared(x)||x.owner_user_id===viewMode).map(x=>({...x,chart_value:itemShare(x,viewMode)}))
 }
@@ -583,7 +588,7 @@ function renderCharts(){
  selectedMonthTotal.textContent=money(total);
  monthDetailTitle.textContent=`Tudo que consumiu ${viewMode==='shared'?'o dinheiro de vocês':`o dinheiro de ${viewName()}`} • ${monthLongLabel(selectedChartMonth)}`;
 
- const grouped={};ex.forEach(x=>{const c=x.category||'Outros';grouped[c]=(grouped[c]||0)+x.chart_value});
+ const grouped=Object.create(null);ex.forEach(x=>{const c=x.category||'Outros';grouped[c]=(grouped[c]||0)+x.chart_value});
  const rows=Object.entries(grouped).sort((a,b)=>b[1]-a[1]);
  if(!total){
   donut.style.background='#e8edf5';donutCenter.innerHTML='Sem<br>gastos';categoryLegend.innerHTML='<div class="empty">Sem gastos neste mês.</div>';
@@ -608,13 +613,14 @@ function renderCharts(){
 }
 
 async function exportData(){
- const result={exported_at:new Date().toISOString(),household};
+ if(!confirm('O arquivo inclui dados financeiros e registros privados. Guardar em local seguro?'))return;const result={exported_at:new Date().toISOString(),household:{name:household.name},planning:plans};
  for(const table of ['household_members','member_settings','expenses','pending_items','extra_income']){
   result[table]=await readAll(table,q=>table==='member_settings'?q.order('user_id').order('month'):table==='household_members'?q.order('user_id'):q.order('id'));
  }
  const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=url;a.download='meu-dinheiro-dados.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+</script><script src="painel.js"></script><script>
 // Centraliza falhas sem deixar promessas rejeitadas na interface.
 for(const name of ['createHouse','joinHouse','logout','saveSalary','saveIncome','saveExpense','savePending','payPending','saveExpenseEdit','deleteExpense','savePendingEdit','deletePending','shareInvite','exportData','updatePassword']){
  const original=window[name];window[name]=(...args)=>action(()=>original(...args));
@@ -624,7 +630,7 @@ else{
  sb.auth.onAuthStateChange((event,newSession)=>{
   session=newSession;
   if(event==='PASSWORD_RECOVERY'){recoveryMode=true;setTimeout(recoveryForm,0)}
-  if(event==='SIGNED_OUT'){household=null;data={settings:[],expenses:[],pending:[],incomes:[]};clearInterval(refreshTimer);authScreen.classList.remove('hidden');}
+  if(event==='SIGNED_OUT'){plans=[];ready=false;closeModal();household=null;data={settings:[],expenses:[],pending:[],incomes:[]};clearInterval(refreshTimer);authScreen.classList.remove('hidden');}
  });
  action(async()=>{
   const {data:r,error}=await sb.auth.getSession();if(error)throw error;session=r.session;

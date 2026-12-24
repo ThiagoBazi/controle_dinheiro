@@ -1,6 +1,6 @@
 {
-  "name": "Meu Dinheiro",
-  "short_name": "Meu Dinheiro",
+  "name": "Nosso Dinheiro",
+  "short_name": "Nosso Dinheiro",
   "description": "Controle financeiro individual e do casal.",
   "lang": "pt-BR",
   "start_url": "./",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#f3f5f8",
-  "theme_color": "#172c4e",
+  "theme_color": "#084c4b",
   "icons": [
     {
       "src": "icon-192.png",
